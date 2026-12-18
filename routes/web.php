@@ -74,14 +74,18 @@ Route::middleware(['auth', 'verified'])->group(function () {
             ->name('governor.uploadedpdf');
         // Route::post('')
         // Dashboard Alat Primer
-        Route::get('/alat-primer/dashboard', function () {
-            return Inertia::render('Instrument/AlatPrimer/AlatPrimerDashboard');
-        })->name('alatprimer_dashboard');
-        Route::get('/alat-primer/create', function () {
-            return Inertia::render('Instrument/AlatPrimer/Create');
-        })->name('alatprimer.create');
+        
+        // Dashboard Alat Primer
+        Route::get('/alat-primer/dashboard', [AlatPrimerController::class, 'dashboard'])
+            ->name('alatprimer_dashboard');
+
+        // CRUD Alat Primer
+        Route::get('/alat-primer/create', [AlatPrimerController::class, 'create'])
+            ->name('alatprimer.create');
+
         Route::get('/alat-primer/daftar', [AlatPrimerController::class, 'index'])
             ->name('alatprimer.index');
+
         Route::post('/alat-primer/store', [AlatPrimerController::class, 'store'])
             ->name('alatprimer.store');
 
@@ -93,6 +97,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
         Route::delete('/alat-primer/{id}', [AlatPrimerController::class, 'destroy'])
             ->name('alatprimer.destroy');
+
 
     });
     // Alat Berat

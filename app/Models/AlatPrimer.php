@@ -11,5 +11,12 @@ class AlatPrimer extends Model
         'merk',
         'serial_number',
         'range',
+        'tanggal_surat_keluar',
+        'tanggal_habis_berlaku',
+    ];
+
+    protected $casts = [
+        'tanggal_surat_keluar' => 'date',
+        'tanggal_habis_berlaku' => 'date',
     ];
 }

@@ -35,50 +35,57 @@ export default function InstrumentDashboard() {
 
             <div className="space-y-7">
 
-                {/* SEARCH BANNER */}
-                <div
-                    className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-slate-900 via-slate-800 to-emerald-950 p-6 sm:p-8 text-white shadow-xl"
-                >
-                    <div className="relative z-10">
-                        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 mb-3">
-                            <Search className="h-3.5 w-3.5" />
-                            Pencarian Instrumen
-                        </span>
+               
+{/* SEARCH BANNER INSTRUMEN */}
+<div
+    className="relative min-h-[280px] overflow-hidden rounded-3xl shadow-xl bg-cover bg-center flex items-center"
+    style={{
+        backgroundImage: "url('/InstrumenDashboard.png')",
+    }}
+>
+    <div className="absolute inset-0 bg-gradient-to-r from-emerald-950/80 via-emerald-900/50 to-transparent" />
 
-                        <h3 className="text-xl sm:text-2xl font-extrabold tracking-tight">
-                            Cari Data Instrumen
-                        </h3>
+    <div className="relative z-10 w-full p-6 sm:p-8 text-white">
+        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-white/15 text-emerald-100 border border-white/20 mb-4">
+            <Search className="h-3.5 w-3.5" />
+            Pencarian Instrumen
+        </span>
 
-                        <p className="text-slate-300 text-xs sm:text-sm mt-1 mb-5">
-                            Cari peralatan berdasarkan tag number, jenis, atau lokasi.
-                        </p>
+        <h3 className="text-2xl sm:text-3xl font-extrabold tracking-tight">
+            Cari Data Instrumen
+        </h3>
 
-                        <form
-                            onSubmit={(e) => e.preventDefault()}
-                            className="flex flex-col sm:flex-row gap-2.5 max-w-3xl"
-                        >
-                            <div className="relative flex-1">
-                                <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
+        <p className="text-emerald-50 text-sm mt-2 mb-6 max-w-xl">
+            Cari peralatan berdasarkan tag number, jenis, atau lokasi.
+        </p>
 
-                                <input
-                                    type="text"
-                                    value={searchQuery}
-                                    onChange={(e) => setSearchQuery(e.target.value)}
-                                    placeholder="Cari Valve, Transmitter, Governor..."
-                                    className="w-full pl-10 pr-4 py-3 bg-white/10 hover:bg-white/15 focus:bg-white text-white focus:text-slate-900 rounded-xl text-sm placeholder-slate-400 border border-white/15 focus:outline-none focus:ring-2 focus:ring-emerald-400 transition"
-                                />
-                            </div>
+        <form
+            onSubmit={(e) => e.preventDefault()}
+            className="flex flex-col sm:flex-row gap-2.5 max-w-2xl"
+        >
+            <div className="relative flex-1">
+                <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
 
-                            <button
-                                type="submit"
-                                className="px-5 py-3 bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-bold text-xs rounded-xl shadow-md transition flex items-center justify-center gap-2"
-                            >
-                                <Search className="h-4 w-4" />
-                                Cari
-                            </button>
-                        </form>
-                    </div>
-                </div>
+                <input
+                    type="text"
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    placeholder="Cari Valve, Transmitter, Governor..."
+                    className="w-full pl-10 pr-4 py-3 bg-white/95 text-slate-800 rounded-xl text-sm placeholder-slate-400 border border-white/30 focus:outline-none focus:ring-2 focus:ring-emerald-400 transition"
+                />
+            </div>
+
+            <button
+                type="submit"
+                className="px-6 py-3 bg-emerald-500 hover:bg-emerald-600 text-white font-bold text-sm rounded-xl shadow-md transition flex items-center justify-center gap-2"
+            >
+                <Search className="h-4 w-4" />
+                Cari
+            </button>
+        </form>
+    </div>
+</div>
+
 
                 {/* HEADER KATEGORI */}
                 <div>

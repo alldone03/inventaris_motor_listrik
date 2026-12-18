@@ -6,10 +6,13 @@ use App\Models\AlatPrimer;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 use Inertia\Inertia;
+use Carbon\Carbon;
 
 class AlatPrimerController extends Controller
 {
-    // DAFTAR ALAT PRIMER
+    /**
+     * DAFTAR ALAT PRIMER
+     */
     public function index(Request $request)
     {
         $search = $request->input('search');
@@ -19,7 +22,8 @@ class AlatPrimerController extends Controller
                 $query->where(function ($q) use ($search) {
                     $q->where('nama', 'like', "%{$search}%")
                         ->orWhere('merk', 'like', "%{$search}%")
-                        ->orWhere('serial_number', 'like', "%{$search}%");
+                        ->orWhere('serial_number', 'like', "%{$search}%")
+                        ->orWhere('range', 'like', "%{$search}%");
                 });
             })
             ->latest()
@@ -34,7 +38,17 @@ class AlatPrimerController extends Controller
         ]);
     }
 
-    // TAMBAH ALAT PRIMER
+    /**
+     * FORM TAMBAH ALAT PRIMER
+     */
+    public function create()
+    {
+        return Inertia::render('Instrument/AlatPrimer/Create');
+    }
+
+    /**
+     * SIMPAN ALAT PRIMER
+     */
     public function store(Request $request)
     {
         $validated = $request->validate([
@@ -47,13 +61,13 @@ class AlatPrimerController extends Controller
                 Rule::unique('alat_primers', 'serial_number'),
             ],
             'range' => ['nullable', 'string', 'max:255'],
+            'tanggal_surat_keluar' => ['nullable', 'date'],
+            'tanggal_habis_berlaku' => [
+                'nullable',
+                'date',
+                'after_or_equal:tanggal_surat_keluar',
+            ],
         ]);
-
-        foreach ($validated as $key => $value) {
-            if ($value === '') {
-                $validated[$key] = null;
-            }
-        }
 
         AlatPrimer::create($validated);
 
@@ -62,7 +76,9 @@ class AlatPrimerController extends Controller
             ->with('success', 'Data alat primer berhasil disimpan.');
     }
 
-    // HALAMAN EDIT
+    /**
+     * FORM EDIT ALAT PRIMER
+     */
     public function edit($id)
     {
         $alatPrimer = AlatPrimer::findOrFail($id);
@@ -72,7 +88,9 @@ class AlatPrimerController extends Controller
         ]);
     }
 
-    // UPDATE DATA LAMA
+    /**
+     * PERBARUI ALAT PRIMER
+     */
     public function update(Request $request, $id)
     {
         $alatPrimer = AlatPrimer::findOrFail($id);
@@ -88,13 +106,13 @@ class AlatPrimerController extends Controller
                     ->ignore($alatPrimer->id),
             ],
             'range' => ['nullable', 'string', 'max:255'],
+            'tanggal_surat_keluar' => ['nullable', 'date'],
+            'tanggal_habis_berlaku' => [
+                'nullable',
+                'date',
+                'after_or_equal:tanggal_surat_keluar',
+            ],
         ]);
-
-        foreach ($validated as $key => $value) {
-            if ($value === '') {
-                $validated[$key] = null;
-            }
-        }
 
         $alatPrimer->update($validated);
 
@@ -103,15 +121,103 @@ class AlatPrimerController extends Controller
             ->with('success', 'Data alat primer berhasil diperbarui.');
     }
 
-    // HAPUS DATA ALAT PRIMER
+    /**
+     * HAPUS ALAT PRIMER
+     */
     public function destroy($id)
     {
         $alatPrimer = AlatPrimer::findOrFail($id);
-
         $alatPrimer->delete();
 
         return redirect()
             ->route('alatprimer.index')
             ->with('success', 'Data alat primer berhasil dihapus.');
+    }
+
+    /**
+     * DASHBOARD ALAT PRIMER
+     */
+    public function dashboard()
+    {
+        $today = Carbon::today();
+
+        $alatPrimers = AlatPrimer::query()
+            ->latest()
+            ->get();
+
+        $totalAlat = $alatPrimers->count();
+
+        $valid = $alatPrimers->filter(function ($alat) use ($today) {
+            if (!$alat->tanggal_habis_berlaku) {
+                return false;
+            }
+
+            $days = $today->diffInDays(
+                Carbon::parse($alat->tanggal_habis_berlaku),
+                false
+            );
+
+            return $days > 75;
+        })->count();
+
+        $expiring = $alatPrimers->filter(function ($alat) use ($today) {
+            if (!$alat->tanggal_habis_berlaku) {
+                return false;
+            }
+
+            $days = $today->diffInDays(
+                Carbon::parse($alat->tanggal_habis_berlaku),
+                false
+            );
+
+            return $days >= 0 && $days <= 75;
+        })->count();
+
+        $expired = $alatPrimers->filter(function ($alat) use ($today) {
+            if (!$alat->tanggal_habis_berlaku) {
+                return false;
+            }
+
+            return Carbon::parse($alat->tanggal_habis_berlaku)->lt($today);
+        })->count();
+
+        $recentTools = $alatPrimers
+            ->take(5)
+            ->map(function ($alat) use ($today) {
+                $status = 'belum tersedia';
+
+                if ($alat->tanggal_habis_berlaku) {
+                    $expiryDate = Carbon::parse($alat->tanggal_habis_berlaku);
+                    $days = $today->diffInDays($expiryDate, false);
+
+                    if ($days < 0) {
+                        $status = 'kedaluwarsa';
+                    } elseif ($days <= 75) {
+                        $status = 'akan habis';
+                    } else {
+                        $status = 'berlaku';
+                    }
+                }
+
+                return [
+                    'id' => $alat->id,
+                    'nama' => $alat->nama,
+                    'merk' => $alat->merk,
+                    'serial_number' => $alat->serial_number,
+                    'range' => $alat->range,
+                    'calibration_status' => $status,
+                ];
+            })
+            ->values();
+
+        return Inertia::render('Instrument/AlatPrimer/AlatPrimerDashboard', [
+            'totalAlat' => $totalAlat,
+            'calibrationStats' => [
+                'valid' => $valid,
+                'expiring' => $expiring,
+                'expired' => $expired,
+            ],
+            'recentTools' => $recentTools,
+        ]);
     }
 }

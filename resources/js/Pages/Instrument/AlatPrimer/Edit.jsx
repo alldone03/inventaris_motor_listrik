@@ -9,39 +9,162 @@ import {
     Ruler,
     ArrowLeft,
     Save,
+    CalendarDays,
+    Clock3,
+    AlertTriangle,
+    CheckCircle2,
 } from 'lucide-react';
 
 export default function Edit({ alatPrimer }) {
-
     const { data, setData, put, processing, errors } = useForm({
         nama: alatPrimer.nama || '',
         merk: alatPrimer.merk || '',
         serial_number: alatPrimer.serial_number || '',
         range: alatPrimer.range || '',
+        tanggal_surat_keluar: alatPrimer.tanggal_surat_keluar || '',
+        tanggal_habis_berlaku: alatPrimer.tanggal_habis_berlaku || '',
     });
 
     const handleSubmit = (e) => {
         e.preventDefault();
-
         put(route('alatprimer.update', alatPrimer.id));
     };
 
     const inputClass =
-        "w-full rounded-xl border border-slate-300 px-4 py-3 text-sm text-slate-800 placeholder:text-slate-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-100 outline-none transition";
+        'w-full rounded-xl border border-slate-300 px-4 py-3 text-sm text-slate-800 placeholder:text-slate-400 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100';
+
+    
+const getCountdown = () => {
+    if (!data.tanggal_habis_berlaku) {
+        return {
+            type: 'empty',
+            label: 'Tanggal belum diisi',
+        };
+    }
+
+    const [year, month, day] = data.tanggal_habis_berlaku
+        .split('-')
+        .map(Number);
+
+    const expiryDate = new Date(year, month - 1, day);
+
+    if (isNaN(expiryDate.getTime())) {
+        return {
+            type: 'empty',
+            label: 'Tanggal tidak valid',
+        };
+    }
+
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    expiryDate.setHours(0, 0, 0, 0);
+
+    const difference = Math.round(
+        (expiryDate.getTime() - today.getTime()) / 86400000
+    );
+
+    if (difference < 0) {
+        return {
+            type: 'expired',
+            label: `Lewat ${Math.abs(difference)} hari`,
+        };
+    }
+
+    if (difference === 0) {
+        return {
+            type: 'today',
+            label: 'Habis hari ini',
+        };
+    }
+
+    if (difference <= 30) {
+        return {
+            type: 'critical',
+            label: `${difference} hari lagi`,
+        };
+    }
+
+    if (difference <= 75) {
+        return {
+            type: 'warning',
+            label: `${difference} hari lagi`,
+        };
+    }
+
+    return {
+        type: 'valid',
+        label: `${difference} hari lagi`,
+    };
+};
+
+
+    const countdown = getCountdown();
+
+    const countdownStyle = {
+        empty: {
+            wrapper: 'border-slate-200 bg-slate-50',
+            icon: 'text-slate-500',
+            title: 'text-slate-700',
+            value: 'text-slate-500',
+            Icon: CalendarDays,
+            status: 'Menunggu tanggal',
+        },
+        expired: {
+            wrapper: 'border-rose-200 bg-rose-50',
+            icon: 'text-rose-600',
+            title: 'text-rose-800',
+            value: 'text-rose-700',
+            Icon: AlertTriangle,
+            status: 'Kedaluwarsa',
+        },
+        today: {
+            wrapper: 'border-rose-200 bg-rose-50',
+            icon: 'text-rose-600',
+            title: 'text-rose-800',
+            value: 'text-rose-700',
+            Icon: AlertTriangle,
+            status: 'Habis hari ini',
+        },
+        critical: {
+            wrapper: 'border-rose-200 bg-rose-50',
+            icon: 'text-rose-600',
+            title: 'text-rose-800',
+            value: 'text-rose-700',
+            Icon: AlertTriangle,
+            status: 'Segera habis',
+        },
+        warning: {
+            wrapper: 'border-amber-200 bg-amber-50',
+            icon: 'text-amber-600',
+            title: 'text-amber-800',
+            value: 'text-amber-700',
+            Icon: Clock3,
+            status: 'Segera habis',
+        },
+        valid: {
+            wrapper: 'border-emerald-200 bg-emerald-50',
+            icon: 'text-emerald-600',
+            title: 'text-emerald-600',
+            value: 'text-emerald-700',
+            Icon: CheckCircle2,
+            status: 'Masih berlaku',
+        },
+    }[countdown.type];
+
+    const CountdownIcon = countdownStyle.Icon;
 
     return (
         <AlatPrimerLayout
             header={
                 <div className="flex items-center gap-3">
-                    <div className="w-12 h-12 rounded-xl bg-blue-100 text-blue-700 flex items-center justify-center">
+                    <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-blue-100 text-blue-700">
                         <Gauge size={27} />
                     </div>
-
                     <div>
                         <h1 className="text-2xl font-bold text-slate-900">
                             Edit Alat Primer
                         </h1>
-                        <p className="text-sm text-slate-500 mt-1">
+                        <p className="mt-1 text-sm text-slate-500">
                             Ubah informasi data inventaris alat kalibrasi.
                         </p>
                     </div>
@@ -50,131 +173,192 @@ export default function Edit({ alatPrimer }) {
         >
             <Head title="Edit Alat Primer" />
 
-            <div className="space-y-6">
-
-                {/* INFORMASI ALAT */}
-                <div className="bg-gradient-to-r from-blue-50 to-blue-100 border border-blue-100 rounded-2xl p-5 flex items-center gap-4">
-                    <div className="w-16 h-16 shrink-0 rounded-xl bg-blue-200/70 text-blue-800 flex items-center justify-center">
-                        <Gauge size={34} />
+            <div className="space-y-5">
+                <div className="flex items-center gap-4 rounded-2xl border border-blue-100 bg-blue-50 p-5">
+                    <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-blue-100 text-blue-800">
+                        <Gauge size={30} />
                     </div>
-
                     <div>
                         <h2 className="text-lg font-bold text-blue-900">
                             Informasi Alat Primer
                         </h2>
-                        <p className="text-sm text-blue-800 mt-1">
-                            Perbarui informasi alat primer yang sudah terdaftar.
+                        <p className="mt-1 text-sm text-blue-800">
+                            Perbarui informasi alat dan sertifikat kalibrasi.
                         </p>
                     </div>
                 </div>
 
-                {/* FORM EDIT */}
-                <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-
-                    <div className="px-6 py-5 border-b border-slate-200">
-                        <h2 className="text-xl font-bold text-slate-800">
+                <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+                    <div className="border-b border-slate-200 px-6 py-5">
+                        <h2 className="text-lg font-bold text-slate-800">
                             Form Edit Data Alat
                         </h2>
-                        <p className="text-sm text-slate-500 mt-1">
-                            Silakan ubah informasi yang ingin diperbarui.
+                        <p className="mt-1 text-sm text-slate-500">
+                            Ubah identitas alat dan masa berlaku sertifikat kalibrasinya.
                         </p>
                     </div>
 
                     <form onSubmit={handleSubmit}>
-                        <div className="p-6 space-y-5">
-
-                            {/* NAMA ALAT */}
-                            <div className="grid grid-cols-1 md:grid-cols-[280px_1fr] gap-3 md:gap-5 items-center">
-                                <label className="flex items-center gap-2 text-sm font-semibold text-slate-700">
-                                    <Gauge size={20} />
-                                    Nama Alat
-                                </label>
-
-                                <div>
-                                    <input
-                                        type="text"
-                                        value={data.nama}
-                                        onChange={(e) => setData('nama', e.target.value)}
-                                        placeholder="Nama Alat"
-                                        className={inputClass}
-                                    />
-                                    {errors.nama && (
-                                        <p className="text-xs text-red-500 mt-1">{errors.nama}</p>
-                                    )}
+                        <div className="space-y-6 p-6">
+                            <div className="space-y-5">
+                                <div className="border-b border-slate-100 pb-2">
+                                    <h3 className="text-sm font-bold uppercase tracking-wide text-slate-700">
+                                        Identitas Alat
+                                    </h3>
                                 </div>
+
+                                {[
+                                    {
+                                        name: 'nama',
+                                        label: 'Nama Alat',
+                                        icon: Gauge,
+                                        placeholder: 'Contoh: Pressure Calibrator',
+                                    },
+                                    {
+                                        name: 'merk',
+                                        label: 'Merk',
+                                        icon: Tag,
+                                        placeholder: 'Contoh: Fluke, Beamex, WIKA',
+                                    },
+                                    {
+                                        name: 'serial_number',
+                                        label: 'Serial Number',
+                                        icon: Hash,
+                                        placeholder: 'Masukkan serial number alat',
+                                    },
+                                    {
+                                        name: 'range',
+                                        label: 'Range Pengukuran',
+                                        icon: Ruler,
+                                        placeholder: 'Contoh: 0 – 10 bar',
+                                    },
+                                ].map((field) => {
+                                    const FieldIcon = field.icon;
+
+                                    return (
+                                        <div
+                                            key={field.name}
+                                            className="grid grid-cols-1 items-start gap-3 md:grid-cols-[240px_1fr] md:gap-5"
+                                        >
+                                            <label className="flex items-center gap-2 pt-3 text-sm font-semibold text-slate-700">
+                                                <FieldIcon size={18} className="text-slate-500" />
+                                                {field.label}
+                                            </label>
+                                            <div>
+                                                <input
+                                                    type="text"
+                                                    value={data[field.name]}
+                                                    onChange={(e) =>
+                                                        setData(field.name, e.target.value)
+                                                    }
+                                                    placeholder={field.placeholder}
+                                                    className={inputClass}
+                                                />
+                                                {errors[field.name] && (
+                                                    <p className="mt-1 text-xs text-rose-500">
+                                                        {errors[field.name]}
+                                                    </p>
+                                                )}
+                                            </div>
+                                        </div>
+                                    );
+                                })}
                             </div>
 
-                            {/* MERK */}
-                            <div className="grid grid-cols-1 md:grid-cols-[280px_1fr] gap-3 md:gap-5 items-center">
-                                <label className="flex items-center gap-2 text-sm font-semibold text-slate-700">
-                                    <Tag size={20} />
-                                    Merk
-                                </label>
-
+                            <div className="space-y-5 border-t border-slate-100 pt-6">
                                 <div>
-                                    <input
-                                        type="text"
-                                        value={data.merk}
-                                        onChange={(e) => setData('merk', e.target.value)}
-                                        placeholder="Merk Alat"
-                                        className={inputClass}
-                                    />
-                                    {errors.merk && (
-                                        <p className="text-xs text-red-500 mt-1">{errors.merk}</p>
-                                    )}
+                                    <h3 className="flex items-center gap-2 text-sm font-bold uppercase tracking-wide text-slate-700">
+                                        <CalendarDays size={18} className="text-blue-600" />
+                                        Masa Berlaku Kalibrasi
+                                    </h3>
+                                    <p className="mt-1 text-xs text-slate-500">
+                                        Perbarui tanggal sesuai sertifikat kalibrasi.
+                                    </p>
+                                </div>
+
+                                <div className="grid grid-cols-1 items-start gap-3 md:grid-cols-[240px_1fr] md:gap-5">
+                                    <label className="flex items-center gap-2 pt-3 text-sm font-semibold text-slate-700">
+                                        <CalendarDays size={18} className="text-slate-500" />
+                                        Tanggal Surat Diterbitkan
+                                    </label>
+                                    <div>
+                                        <input
+                                            type="date"
+                                            value={data.tanggal_surat_keluar}
+                                            onChange={(e) =>
+                                                setData('tanggal_surat_keluar', e.target.value)
+                                            }
+                                            className={inputClass}
+                                        />
+                                        {errors.tanggal_surat_keluar && (
+                                            <p className="mt-1 text-xs text-rose-500">
+                                                {errors.tanggal_surat_keluar}
+                                            </p>
+                                        )}
+                                    </div>
+                                </div>
+
+                                <div className="grid grid-cols-1 items-start gap-3 md:grid-cols-[240px_1fr] md:gap-5">
+                                    <label className="flex items-center gap-2 pt-3 text-sm font-semibold text-slate-700">
+                                        <CalendarDays size={18} className="text-slate-500" />
+                                        Tanggal Habis Berlaku
+                                    </label>
+                                    <div>
+                                        <input
+                                            type="date"
+                                            min={data.tanggal_surat_keluar || undefined}
+                                            value={data.tanggal_habis_berlaku}
+                                            onChange={(e) =>
+                                                setData('tanggal_habis_berlaku', e.target.value)
+                                            }
+                                            className={inputClass}
+                                        />
+                                        {errors.tanggal_habis_berlaku && (
+                                            <p className="mt-1 text-xs text-rose-500">
+                                                {errors.tanggal_habis_berlaku}
+                                            </p>
+                                        )}
+                                        <p className="mt-1 text-xs text-slate-400">
+                                            Tanggal akhir masa berlaku sertifikat kalibrasi.
+                                        </p>
+                                    </div>
+                                </div>
+
+                                <div className={`rounded-xl border p-4 ${countdownStyle.wrapper}`}>
+                                    <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                                        <div className="flex items-center gap-3">
+                                            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-white/80">
+                                                <CountdownIcon
+                                                    size={21}
+                                                    className={countdownStyle.icon}
+                                                />
+                                            </div>
+                                            <div>
+                                                <p className={`text-sm font-bold ${countdownStyle.title}`}>
+                                                    Preview Masa Berlaku Kalibrasi
+                                                </p>
+                                                <p className="mt-0.5 text-xs text-slate-500">
+                                                    Countdown dihitung otomatis dari tanggal habis berlaku.
+                                                </p>
+                                            </div>
+                                        </div>
+                                        <div className="sm:text-right">
+                                            <p className={`text-xl font-bold ${countdownStyle.value}`}>
+                                                {countdown.label}
+                                            </p>
+                                            <p className={`mt-0.5 text-xs font-semibold ${countdownStyle.title}`}>
+                                                {countdownStyle.status}
+                                            </p>
+                                        </div>
+                                    </div>
                                 </div>
                             </div>
-
-                            {/* SERIAL NUMBER */}
-                            <div className="grid grid-cols-1 md:grid-cols-[280px_1fr] gap-3 md:gap-5 items-center">
-                                <label className="flex items-center gap-2 text-sm font-semibold text-slate-700">
-                                    <Hash size={20} />
-                                    Serial Number
-                                </label>
-
-                                <div>
-                                    <input
-                                        type="text"
-                                        value={data.serial_number}
-                                        onChange={(e) => setData('serial_number', e.target.value)}
-                                        placeholder="Serial Number"
-                                        className={inputClass}
-                                    />
-                                    {errors.serial_number && (
-                                        <p className="text-xs text-red-500 mt-1">{errors.serial_number}</p>
-                                    )}
-                                </div>
-                            </div>
-
-                            {/* RANGE */}
-                            <div className="grid grid-cols-1 md:grid-cols-[280px_1fr] gap-3 md:gap-5 items-center">
-                                <label className="flex items-center gap-2 text-sm font-semibold text-slate-700">
-                                    <Ruler size={20} />
-                                    Range
-                                </label>
-
-                                <div>
-                                    <input
-                                        type="text"
-                                        value={data.range}
-                                        onChange={(e) => setData('range', e.target.value)}
-                                        placeholder="Contoh: 0 – 10 bar"
-                                        className={inputClass}
-                                    />
-                                    {errors.range && (
-                                        <p className="text-xs text-red-500 mt-1">{errors.range}</p>
-                                    )}
-                                </div>
-                            </div>
-
                         </div>
 
-                        {/* BUTTON */}
-                        <div className="px-6 py-5 border-t border-slate-200 flex flex-col-reverse sm:flex-row justify-end gap-3">
-
+                        <div className="flex flex-col-reverse justify-end gap-3 border-t border-slate-200 px-6 py-5 sm:flex-row">
                             <Link
                                 href={route('alatprimer.index')}
-                                className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl border border-slate-300 text-slate-700 hover:bg-slate-50 font-semibold text-sm transition"
+                                className="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-300 px-5 py-3 text-sm font-semibold text-slate-700 transition hover:bg-slate-50"
                             >
                                 <ArrowLeft size={18} />
                                 Kembali
@@ -183,12 +367,11 @@ export default function Edit({ alatPrimer }) {
                             <button
                                 type="submit"
                                 disabled={processing}
-                                className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-blue-600 text-white font-semibold text-sm hover:bg-blue-700 disabled:opacity-60 disabled:cursor-not-allowed transition"
+                                className="inline-flex items-center justify-center gap-2 rounded-xl bg-blue-600 px-5 py-3 text-sm font-semibold text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60"
                             >
                                 <Save size={18} />
                                 {processing ? 'Memperbarui...' : 'Simpan Perubahan'}
                             </button>
-
                         </div>
                     </form>
                 </div>

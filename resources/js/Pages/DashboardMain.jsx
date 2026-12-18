@@ -46,11 +46,11 @@ export default function Dashboard() {
 
                     <div>
                         <h2 className="text-2xl font-black text-slate-900 tracking-tight">
-                            DEPARTEMEN PEMELIHARAAN LISTRIK DAN INSTRUMEN
+                            DEPARTEMEN PEMELIHARAAN LISTRIK,INSTRUMEN, DAN ALAT BERAT
                         </h2>
 
                         <p className="text-sm text-slate-500 mt-1">
-                            Sistem Manajemen Data Peralatan Liatrik, Instrumen, dan Alat Berat Departemen Pemeliharaan Listrik dan Instrument.
+                            Sistem Manajemen Data Peralatan LiStrik, Instrumen, dan Alat Berat.
                         </p>
                     </div>
                 </div>
