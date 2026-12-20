@@ -21,6 +21,7 @@ export default function AlatPrimerDashboard({
     recentTools = [],
 }) {
     const [search, setSearch] = useState('');
+    const [selectedTool, setSelectedTool] = useState(null);
 
     const filteredTools = useMemo(() => {
         const keyword = search.trim().toLowerCase();
@@ -54,6 +55,77 @@ export default function AlatPrimerDashboard({
 
     const getStatus = (status) =>
         statusConfig[String(status ?? '').toLowerCase()] ?? null;
+
+
+        const getCalibrationInfo = (tool) => {
+            const tanggal = tool.tanggal_habis_berlaku;
+
+            if (!tanggal) {
+                return {
+                    label: 'Belum tersedia',
+                    days: null,
+                    date: null,
+                    className: 'bg-slate-100 text-slate-500',
+                    Icon: CalendarDays,
+                };
+            }
+
+            // Hindari perbedaan tanggal akibat UTC
+            const [year, month, day] = tanggal.split('T')[0].split('-').map(Number);
+
+            const expiryDate = new Date(year, month - 1, day);
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+
+            const difference = Math.round(
+                (expiryDate - today) / (1000 * 60 * 60 * 24)
+            );
+
+            const formattedDate = expiryDate.toLocaleDateString('id-ID', {
+                day: 'numeric',
+                month: 'long',
+                year: 'numeric',
+            });
+
+            if (difference < 0) {
+                return {
+                    label: 'Kedaluwarsa',
+                    days: difference,
+                    date: formattedDate,
+                    className: 'bg-rose-50 text-rose-700',
+                    Icon: AlertTriangle,
+                };
+            }
+
+            if (difference <= 30) {
+                return {
+                    label: 'Segera Habis',
+                    days: difference,
+                    date: formattedDate,
+                    className: 'bg-orange-50 text-orange-700',
+                    Icon: AlertTriangle,
+                };
+            }
+
+            if (difference <= 75) {
+                return {
+                    label: 'Akan Habis',
+                    days: difference,
+                    date: formattedDate,
+                    className: 'bg-amber-50 text-amber-700',
+                    Icon: Clock3,
+                };
+            }
+
+            return {
+                label: 'Berlaku',
+                days: difference,
+                date: formattedDate,
+                className: 'bg-emerald-50 text-emerald-700',
+                Icon: CheckCircle2,
+            };
+        };
+
 
     const MetricCard = ({ title, value, tone, Icon, note }) => {
         const tones = {
@@ -238,8 +310,8 @@ header={
                     {/* CARD LIST */}
                     <div className="grid grid-cols-1 gap-4 px-5 pb-5 md:grid-cols-2 xl:grid-cols-3">
                         {filteredTools.map((tool) => {
-                            const status = getStatus(tool.calibration_status);
-                            const StatusIcon = status?.Icon;
+                            const calibration = getCalibrationInfo(tool);
+                            const StatusIcon = calibration.Icon;
 
                             return (
                                 <div
@@ -255,10 +327,10 @@ header={
                                                 {tool.serial_number || 'Serial number belum diisi'}
                                             </p>
                                         </div>
-                                        {status ? (
-                                            <span className={`inline-flex shrink-0 items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-semibold ring-1 ring-inset ${status.className}`}>
+                                        {calibration.days !== null ? (
+                                            <span className={`inline-flex shrink-0 items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-semibold ring-1 ring-inset ${calibration.className}`}>
                                                 <StatusIcon size={13} />
-                                                {status.label}
+                                                {calibration.label}
                                             </span>
                                         ) : (
                                             <span className="shrink-0 rounded-lg bg-slate-100 px-2.5 py-1.5 text-xs font-medium text-slate-500">
@@ -288,29 +360,69 @@ header={
                                         </div>
                                     </div>
 
-                                    <div className="mt-5 rounded-xl border border-slate-200 bg-slate-50 p-4">
-                                        <div className="flex items-center gap-2">
-                                            <CalendarDays size={17} className="text-blue-700" />
-                                            <p className="text-sm font-semibold text-slate-800">Masa Berlaku Kalibrasi</p>
-                                        </div>
-                                        <div className="mt-3">
-                                            {status ? (
-                                                <span className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold ring-1 ring-inset ${status.className}`}>
-                                                    <StatusIcon size={14} />
-                                                    {status.label}
-                                                </span>
-                                            ) : (
-                                                <p className="text-xs text-slate-500">Belum ada tanggal berlaku</p>
-                                            )}
-                                        </div>
+                                    
+                                <div className="mt-5 rounded-xl border border-slate-200 bg-slate-50 p-4">
+                                    <div className="flex items-center gap-2">
+                                        <CalendarDays size={17} className="text-blue-700" />
+                                        <p className="text-sm font-semibold text-slate-800">
+                                            Masa Berlaku Kalibrasi
+                                        </p>
                                     </div>
 
-                                    <Link
-                                        href={route('alatprimer.edit', tool.id)}
+                                    {calibration.days !== null ? (
+                                        <>
+                                            <div className="mt-4 flex items-center justify-between gap-2">
+                                                <div>
+                                                    <p className="text-xs text-slate-500">
+                                                        {calibration.days < 0
+                                                            ? 'Sudah melewati masa berlaku'
+                                                            : 'Sisa masa berlaku'}
+                                                    </p>
+
+                                                    <p className={`mt-1 text-2xl font-extrabold ${
+                                                        calibration.days < 0
+                                                            ? 'text-rose-600'
+                                                            : calibration.days <= 30
+                                                                ? 'text-orange-600'
+                                                                : calibration.days <= 75
+                                                                    ? 'text-amber-600'
+                                                                    : 'text-emerald-600'
+                                                    }`}>
+                                                        {calibration.days < 0
+                                                            ? `${Math.abs(calibration.days)} Hari Lewat`
+                                                            : calibration.days === 0
+                                                                ? 'Hari Terakhir'
+                                                                : `${calibration.days} Hari Lagi`}
+                                                    </p>
+                                                </div>
+
+                                                <span className={`rounded-lg px-2.5 py-1.5 text-xs font-semibold ${calibration.className}`}>
+                                                    {calibration.label}
+                                                </span>
+                                            </div>
+
+                                            <div className="mt-3 border-t border-slate-200 pt-3">
+                                                <p className="text-xs text-slate-500">
+                                                    Tanggal habis berlaku
+                                                </p>
+                                                <p className="mt-1 text-sm font-semibold text-slate-700">
+                                                    {calibration.date}
+                                                </p>
+                                            </div>
+                                        </>
+                                    ) : (
+                                        <p className="mt-3 text-xs text-slate-500">
+                                            Belum ada tanggal berlaku
+                                        </p>
+                                    )}
+                                </div>
+                                    <button
+                                        type="button"
+                                        onClick={() => setSelectedTool(tool)}
                                         className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-50 py-3 text-sm font-semibold text-emerald-700 transition hover:bg-emerald-100"
                                     >
                                         Lihat Detail <ArrowRight size={16} />
-                                    </Link>
+                                    </button>
                                 </div>
                             );
                         })}
@@ -324,6 +436,120 @@ header={
                         )}
                     </div>
                 </section>
+
+                    {selectedTool && (
+                        <div
+                            className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4"
+                            onClick={() => setSelectedTool(null)}
+                        >
+                            <div
+                                className="w-full max-w-lg rounded-2xl bg-white shadow-2xl"
+                                onClick={(e) => e.stopPropagation()}
+                            >
+                                <div className="flex items-center justify-between border-b p-5">
+                                    <div>
+                                        <h2 className="text-lg font-bold text-slate-900">
+                                            Detail Alat Kalibrasi
+                                        </h2>
+                                        <p className="text-xs text-slate-500">
+                                            Informasi lengkap alat primer
+                                        </p>
+                                    </div>
+
+                                    <button
+                                        onClick={() => setSelectedTool(null)}
+                                        className="rounded-lg px-3 py-2 hover:bg-slate-100"
+                                    >
+                                        ✕
+                                    </button>
+                                </div>
+
+                                <div className="space-y-5 p-5">
+                                    <div>
+                                        <h3 className="text-lg font-bold text-slate-900">
+                                            {selectedTool.nama || '—'}
+                                        </h3>
+                                        <p className="text-sm text-slate-500">
+                                            {selectedTool.merk || '—'}
+                                        </p>
+                                    </div>
+
+                                    <div className="grid grid-cols-2 gap-4">
+                                        <div>
+                                            <p className="text-xs text-slate-500">Serial Number</p>
+                                            <p className="text-sm font-semibold">
+                                                {selectedTool.serial_number || '—'}
+                                            </p>
+                                        </div>
+                                        <div>
+                                            <p className="text-xs text-slate-500">Range</p>
+                                            <p className="text-sm font-semibold">
+                                                {selectedTool.range || '—'}
+                                            </p>
+                                        </div>
+                                    </div>
+
+                                    <div className="rounded-xl border p-4 space-y-3">
+                                        <h3 className="text-sm font-bold">
+                                            Sertifikat Kalibrasi
+                                        </h3>
+
+                                        <div>
+                                            <p className="text-xs text-slate-500">
+                                                Tanggal Surat Diterbitkan
+                                            </p>
+                                            <p className="text-sm font-semibold">
+                                                {selectedTool.tanggal_surat_keluar || 'Belum diisi'}
+                                            </p>
+                                        </div>
+
+                                        <div>
+                                            <p className="text-xs text-slate-500">
+                                                Tanggal Habis Berlaku
+                                            </p>
+                                            <p className="text-sm font-semibold">
+                                                {getCalibrationInfo(selectedTool).date || 'Belum diisi'}
+                                            </p>
+                                        </div>
+                                    </div>
+
+                                    {(() => {
+                                        const info = getCalibrationInfo(selectedTool);
+
+                                        return (
+                                            <div className={`rounded-xl p-4 ${info.className}`}>
+                                                <p className="text-xs font-semibold">
+                                                    Sisa Masa Berlaku
+                                                </p>
+                                                <p className="mt-1 text-2xl font-extrabold">
+                                                    {info.days === null
+                                                        ? 'Belum tersedia'
+                                                        : info.days < 0
+                                                            ? `${Math.abs(info.days)} Hari Lewat`
+                                                            : info.days === 0
+                                                                ? 'Hari Terakhir'
+                                                                : `${info.days} Hari Lagi`}
+                                                </p>
+                                                <p className="mt-1 text-xs">
+                                                    Status: {info.label}
+                                                </p>
+                                            </div>
+                                        );
+                                    })()}
+                                </div>
+
+                                <div className="border-t p-5">
+                                    <button
+                                        onClick={() => setSelectedTool(null)}
+                                        className="w-full rounded-xl bg-slate-100 py-3 text-sm font-semibold text-slate-700 hover:bg-slate-200"
+                                    >
+                                        Tutup
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    )}
+
             </div>
         </AlatPrimerLayout>
     );

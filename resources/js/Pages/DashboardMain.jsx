@@ -50,7 +50,7 @@ export default function Dashboard() {
                         </h2>
 
                         <p className="text-sm text-slate-500 mt-1">
-                            Sistem Manajemen Data Peralatan LiStrik, Instrumen, dan Alat Berat.
+                            Sistem Manajemen Data Peralatan Listrik, Instrumen, dan Alat Berat.
                         </p>
                     </div>
                 </div>

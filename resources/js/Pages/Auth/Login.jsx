@@ -69,7 +69,7 @@ export default function Login({ status, canResetPassword }) {
                             </h2>
 
                             <p className="text-sm text-slate-500 mt-2 leading-relaxed">
-                                Departemen Pemeliharaan Listrik dan Instrument
+                                Departemen Pemeliharaan Listrik, Instrumen dan Alat Berat
                                 <br />
                                 Management System
                             </p>

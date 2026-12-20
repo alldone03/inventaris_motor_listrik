@@ -16,13 +16,25 @@ import {
 } from 'lucide-react';
 
 export default function Edit({ alatPrimer }) {
+    // FORMAT TANGGAL DARI DATABASE
+    const formatDateInput = (date) => {
+        if (!date) return '';
+        return String(date).slice(0, 10);
+    };
+
     const { data, setData, put, processing, errors } = useForm({
         nama: alatPrimer.nama || '',
         merk: alatPrimer.merk || '',
         serial_number: alatPrimer.serial_number || '',
         range: alatPrimer.range || '',
-        tanggal_surat_keluar: alatPrimer.tanggal_surat_keluar || '',
-        tanggal_habis_berlaku: alatPrimer.tanggal_habis_berlaku || '',
+
+        tanggal_surat_keluar: formatDateInput(
+            alatPrimer.tanggal_surat_keluar
+        ),
+
+        tanggal_habis_berlaku: formatDateInput(
+            alatPrimer.tanggal_habis_berlaku
+        ),
     });
 
     const handleSubmit = (e) => {

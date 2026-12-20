@@ -181,18 +181,23 @@ class AlatPrimerController extends Controller
             return Carbon::parse($alat->tanggal_habis_berlaku)->lt($today);
         })->count();
 
+        
         $recentTools = $alatPrimers
             ->take(5)
             ->map(function ($alat) use ($today) {
                 $status = 'belum tersedia';
 
                 if ($alat->tanggal_habis_berlaku) {
-                    $expiryDate = Carbon::parse($alat->tanggal_habis_berlaku);
-                    $days = $today->diffInDays($expiryDate, false);
+                    $expiryDate = Carbon::parse($alat->tanggal_habis_berlaku)->startOfDay();
+
+                    $days = $today->copy()->startOfDay()->diffInDays(
+                        $expiryDate,
+                        false
+                    );
 
                     if ($days < 0) {
                         $status = 'kedaluwarsa';
-                    } elseif ($days <= 75) {
+                    } elseif ($days <= 30) {
                         $status = 'akan habis';
                     } else {
                         $status = 'berlaku';
@@ -205,7 +210,18 @@ class AlatPrimerController extends Controller
                     'merk' => $alat->merk,
                     'serial_number' => $alat->serial_number,
                     'range' => $alat->range,
+
+                    // Status kalibrasi
                     'calibration_status' => $status,
+
+                    // Tanggal sertifikat
+                    'tanggal_surat_keluar' => $alat->tanggal_surat_keluar
+                        ? Carbon::parse($alat->tanggal_surat_keluar)->format('Y-m-d')
+                        : null,
+
+                    'tanggal_habis_berlaku' => $alat->tanggal_habis_berlaku
+                        ? Carbon::parse($alat->tanggal_habis_berlaku)->format('Y-m-d')
+                        : null,
                 ];
             })
             ->values();
@@ -219,5 +235,6 @@ class AlatPrimerController extends Controller
             ],
             'recentTools' => $recentTools,
         ]);
+
     }
 }
