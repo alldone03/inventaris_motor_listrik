@@ -16,6 +16,7 @@ use App\Models\AlatBerat;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Storage;
 use Inertia\Inertia;
+use App\Http\Controllers\ValveDashboardController;
 
 Route::get('/', function () {
     return redirect()->route('dashboard');
@@ -97,7 +98,22 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
         Route::delete('/alat-primer/{id}', [AlatPrimerController::class, 'destroy'])
             ->name('alatprimer.destroy');
+    // Valve
+        // Valve Dashboard
+        Route::get('/valve/dashboard', [ValveDashboardController::class, 'index'])
+            ->name('valve.dashboard');
 
+        // Valve Create
+        Route::get('/valve/create', function () {
+            return Inertia::render('Instrument/Valve/Create');
+        })->name('valve.create');
+
+        // Valve Index
+        Route::get('/valve', function () {
+            return Inertia::render('Instrument/Valve/Index', [
+                'valves' => \App\Models\Valve::orderBy('id', 'desc')->get(),
+            ]);
+        })->name('valve.index');
 
     });
     // Alat Berat

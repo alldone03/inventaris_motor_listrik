@@ -100,18 +100,30 @@ export default function InstrumentDashboard() {
                 {/* GRID 2 X 2 */}
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
 
+                    
                     {/* VALVE */}
-                    <div
-                        className="group relative min-h-[190px] overflow-hidden rounded-2xl border border-blue-100 shadow-sm hover:shadow-lg hover:border-blue-300 transition-all duration-300 bg-cover bg-center"
+                    <Link
+                        href={route('valve.dashboard')}
+                        className="group block relative min-h-[190px] overflow-hidden
+                        rounded-2xl border border-blue-100 shadow-sm
+                        hover:shadow-lg hover:border-blue-300
+                        transition-all duration-300 bg-cover bg-center"
                         style={{
                             backgroundImage: "url('/background_valve.png')",
                         }}
                     >
-                        <div className="absolute inset-0 bg-gradient-to-r from-white/95 via-white/75 to-transparent" />
+                        <div className="absolute inset-0 bg-gradient-to-r
+                            from-white/95 via-white/75 to-transparent" />
 
-                        <div className="relative z-10 flex flex-col justify-between min-h-[190px] p-6">
+                        <div className="relative z-10 flex flex-col
+                            justify-between min-h-[190px] p-6">
+
                             <div className="flex items-start gap-4">
-                                <div className="w-14 h-14 shrink-0 rounded-xl bg-blue-100 text-blue-700 flex items-center justify-center">
+
+                                <div className="w-14 h-14 shrink-0 rounded-xl
+                                    bg-blue-100 text-blue-700
+                                    flex items-center justify-center">
+
                                     <Wrench className="w-7 h-7" />
                                 </div>
 
@@ -119,18 +131,24 @@ export default function InstrumentDashboard() {
                                     <h4 className="text-xl font-bold text-slate-900">
                                         Valve
                                     </h4>
+
                                     <p className="text-sm text-slate-600 mt-2 max-w-xs">
                                         Inventaris dan informasi peralatan valve.
                                     </p>
                                 </div>
                             </div>
 
-                            <div className="flex items-center gap-2 text-sm font-bold text-blue-700 mt-5">
+                            <div className="flex items-center gap-2
+                                text-sm font-bold text-blue-700 mt-5">
+
                                 <span>Data peralatan</span>
-                                <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+
+                                <ArrowRight className="w-4 h-4
+                                    group-hover:translate-x-1 transition-transform" />
                             </div>
                         </div>
-                    </div>
+                    </Link>
+
 
                     {/* TRANSMITTER */}
                     <div
